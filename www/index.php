@@ -1,53 +1,56 @@
-<!-- put in ./www directory -->
-
+<!DOCTYPE html>
 <html>
- <head>
-  <title>Hello...</title>
-
-  <!-- <meta charset="utf-8">  -->
-
-  <link rel="stylesheet" href="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
-  <script src="http://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
-
+<head>
+    <meta charset="UTF-8">
+    <title>Docker Lab</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        table { border-collapse: collapse; width: 400px; }
+        th, td { border: 1px solid #ccc; padding: 10px; }
+        th { background: #eeeeee; }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Hi! I'm happy</h1>
 
+<h1>Docker Compose Lab</h1>
 
-    <?php
-    $conn = mysqli_connect('db', 'user', 'test', 'myDb');
+<h2>MySQL</h2>
 
-    if (mysqli_connect_errno()) {
-      echo "Failed to connect to MySQL: " . mysqli_connect_error();
-      exit();
-    }
+<?php
+$mysql = mysqli_connect('db', 'user', 'test', 'myDb');
+$result = mysqli_query($mysql, "SELECT * FROM Person");
 
-    echo("hhh");
+echo '<table><tr><th>ID</th><th>Name</th></tr>';
 
-    $query = "SELECT * From Person";
-    $result = mysqli_query($conn, $query);
+while ($row = mysqli_fetch_row($result)) {
+    echo '<tr>';
+    echo '<td>' . htmlspecialchars($row[0]) . '</td>';
+    echo '<td>' . htmlspecialchars($row[1]) . '</td>';
+    echo '</tr>';
+}
 
-    echo '<table class="table table-striped">';
-    echo '<thead><tr><th></th><th>id</th><th>name</th></tr></thead>';
-    while($value = $result->fetch_array())
-    {
-        echo '<tr>';
-        echo '<td><a href="#"><span class="glyphicon glyphicon-search"></span></a></td>';
-        foreach($value as $element){
-            echo '<td>' . $element . '</td>';
-        }
+echo '</table>';
+mysqli_close($mysql);
+?>
 
-        echo '</tr>';
-    }
-    echo '</table>';
+<h2>PostgreSQL</h2>
 
-    $result->close();
+<?php
+$pg = pg_connect("host=postgresql port=5432 dbname=pgdb user=pguser password=pgtest");
+$result = pg_query($pg, "SELECT * FROM person");
 
-    mysqli_close($conn);
+echo '<table><tr><th>ID</th><th>Name</th></tr>';
 
-    ?>
-    </div>
+while ($row = pg_fetch_assoc($result)) {
+    echo '<tr>';
+    echo '<td>' . htmlspecialchars($row['id']) . '</td>';
+    echo '<td>' . htmlspecialchars($row['name']) . '</td>';
+    echo '</tr>';
+}
+
+echo '</table>';
+pg_close($pg);
+?>
+
 </body>
 </html>
